@@ -13,6 +13,9 @@ function ucretHesapla(km, bekleme, saat) {
   return { ham, taban, gece, toplam };
 }
 
+// 12 taksinin plakaları (örnek). Gerçek plakalarla değiştirin.
+const PLAKALAR = Array.from({ length: 12 }, (_, i) => `34 TKS ${String(i + 1).padStart(2, "0")}`);
+
 /* ===== 2) KAYIT EKLEME VE SAKLAMA ===== */
 const $ = id => document.getElementById(id);
 const ANAHTAR = "durakDefteri";
@@ -32,7 +35,7 @@ function formuOku() {
   const km = sayi($("km").value);
   const bekleme = $("bekleme").value.trim() === "" ? 0 : sayi($("bekleme").value);
   if (!(km > 0) || !(bekleme >= 0) || !$("saat").value || !$("tarih").value) return null;
-  return { tarih: $("tarih").value, saat: $("saat").value, km, bekleme };
+  return { plaka: $("plaka").value, tarih: $("tarih").value, saat: $("saat").value, km, bekleme };
 }
 
 const tl = n => n.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " TL";
@@ -52,6 +55,22 @@ function fisSatiri(ad, aciklama, tutar, sinif) {
   const sol = ogeEkle(satir, "span", ad);
   if (aciklama) ogeEkle(sol, "small", "(" + aciklama + ")");
   ogeEkle(satir, "b", tutar);
+}
+
+function plakaYaz(plaka) {
+  $("plaka").value = plaka;
+  $("plakaDugme").textContent = "";
+  ogeEkle($("plakaDugme"), "span", plaka || "Plaka seçin");
+  ogeEkle($("plakaDugme"), "span", "🚕");
+}
+
+function plakaAc() {
+  const kutu = $("pIcerik"); kutu.textContent = "";
+  const g = ogeEkle(kutu, "div", undefined, "izgara plakalar");
+  PLAKALAR.forEach(p => dugmeEkle(g, p, () => {
+    plakaYaz(p); $("mesaj").textContent = ""; $("pencere").close();
+  }, p === $("plaka").value));
+  pencereAc("Plaka seçin");
 }
 
 function onizle() {
@@ -75,11 +94,23 @@ function raporuCiz() {
   let km = 0, bekleme = 0, para = 0;
   $("ozet").textContent = ""; $("liste").textContent = "";
 
+  // her plakanın o günkü kazancı
+  $("plakalar").textContent = "";
+  const gruplar = [...PLAKALAR];
+  if (gunun.some(k => !k.plaka)) gruplar.push("");    // eski, plakasız kayıtlar
+  gruplar.forEach(p => {
+    const onun = gunun.filter(k => (k.plaka || "") === p);
+    const tutar = onun.reduce((t, k) => t + ucretHesapla(k.km, k.bekleme, k.saat).toplam, 0);
+    const li = ogeEkle($("plakalar"), "li", undefined, onun.length ? "" : "bos");
+    ogeEkle(ogeEkle(li, "span", p || "Plakasız kayıt"), "small", `${onun.length} yolculuk`);
+    ogeEkle(li, "b", tl(tutar));
+  });
+
   gunun.forEach(k => {
     const u = ucretHesapla(k.km, k.bekleme, k.saat);
     km += k.km; bekleme += k.bekleme; para += u.toplam;
     const li = ogeEkle($("liste"), "li");
-    const bilgi = ogeEkle(li, "span", `${k.saat} · ${u.gece ? "Gece" : "Gündüz"}`);
+    const bilgi = ogeEkle(li, "span", `${k.plaka || "Plakasız"} · ${k.saat} · ${u.gece ? "Gece" : "Gündüz"}`);
     ogeEkle(bilgi, "small", `${yaz(k.km)} km · ${k.bekleme} dk bekleme`);
     ogeEkle(li, "b", tl(u.toplam));
     const sil = ogeEkle(li, "button", "Sil");
@@ -188,7 +219,9 @@ const raporTarihi = t => { tarihYaz("raporTarih", "raporDugme", t); raporuCiz();
 tarihYaz("tarih", "tarihDugme", gunYaz(0));
 tarihYaz("raporTarih", "raporDugme", gunYaz(0));
 saatYaz(simdiSaat());
+plakaYaz("");
 
+$("plakaDugme").onclick = plakaAc;
 $("tarihDugme").onclick = () => takvimAc($("tarih").value, formTarihi);
 $("raporDugme").onclick = () => takvimAc($("raporTarih").value, raporTarihi);
 $("saatDugme").onclick = saatAc;
@@ -200,6 +233,7 @@ $("form").addEventListener("input", () => { $("mesaj").textContent = ""; onizle(
 $("form").addEventListener("submit", e => {
   e.preventDefault();
   const k = formuOku();
+  if (!$("plaka").value) { $("mesaj").className = "hata"; $("mesaj").textContent = "Önce taksi plakasını seçin."; return; }
   if (!k) { $("mesaj").className = "hata"; $("mesaj").textContent = "Mesafe 0'dan büyük olmalı; bekleme, tarih ve saati kontrol edin."; return; }
   kayitlar.push(k); sakla();
   tarihYaz("raporTarih", "raporDugme", k.tarih);
@@ -210,12 +244,13 @@ $("form").addEventListener("submit", e => {
 });
 
 /* sayfa güncellenirse formda yazılanlar kaybolmasın */
-const ALANLAR = ["tarih", "saat", "km", "bekleme", "raporTarih"];
+const ALANLAR = ["plaka", "tarih", "saat", "km", "bekleme", "raporTarih"];
 function basla(d) {
   ALANLAR.forEach(id => { if (d && d[id] != null) $(id).value = d[id]; });
   tarihYaz("tarih", "tarihDugme", $("tarih").value);
   tarihYaz("raporTarih", "raporDugme", $("raporTarih").value);
   saatYaz($("saat").value);
+  plakaYaz($("plaka").value);
   onizle(); raporuCiz();
 }
 window.claude?.hot?.snapshot?.(() => Object.fromEntries(ALANLAR.map(id => [id, $(id).value])));

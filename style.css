@@ -53,5 +53,9 @@ li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px sol
 li span{flex:1;min-width:0}li small{display:block;color:var(--soluk)}
 li b{white-space:nowrap}li button{padding:6px 10px;font-size:.85rem}
 .tarife .satir{border-bottom:1px solid var(--cizgi)}
+.altbaslik{margin:18px 0 0;font-size:1rem}
+.plakalar{grid-template-columns:1fr 1fr}
+li.bos{color:var(--soluk)}
+li.bos b{font-weight:400}
 .not{font-size:.85rem;color:var(--soluk);margin:10px 0 0}
 .hata{color:#d63a1f;margin:8px 0 0;min-height:1.5em}

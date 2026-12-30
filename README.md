@@ -8,6 +8,8 @@ Taksi durağında yolculuk ücretini hesaplayan ve günlük kazancı gösteren, 
 
 ## Özellikler
 
+- 12 taksiden plaka seçimi
+- Plakaya göre günlük kazanç raporu
 - Mesafe ve bekleme süresine göre ücret hesabı
 - Gece tarifesi (00.00–06.00 arası %50 fazla)
 - Kısa mesafe için en az ücret
@@ -41,10 +43,11 @@ Taksi durağında yolculuk ücretini hesaplayan ve günlük kazancı gösteren, 
 
 ## Kullanım
 
-1. Tarih ve biniş saatini seçin (açılışta bugünün tarihi ve o anki saat hazır gelir).
-2. Mesafeyi ve varsa bekleme dakikasını yazın.
-3. **Deftere kaydet** düğmesine basın.
-4. Günlük toplamı **Günlük kazanç** bölümünden takip edin.
+1. Taksi plakasını seçin.
+2. Tarih ve biniş saatini seçin (açılışta bugünün tarihi ve o anki saat hazır gelir).
+3. Mesafeyi ve varsa bekleme dakikasını yazın.
+4. **Deftere kaydet** düğmesine basın.
+5. Günlük toplamı ve plaka kazançlarını **Günlük kazanç** bölümünden takip edin.
 
 ## Dosyalar
 
@@ -69,5 +72,6 @@ HTML, CSS ve JavaScript. Veriler tarayıcının `localStorage` alanında saklan�
 
 - Veritabanı yoktur; her cihaz yalnızca kendi kayıtlarını görür.
 - Tarayıcı verileri silinirse kayıtlar da silinir.
-- Şoför bilgisi tutulmadığı için rapor şoför bazında değil, günlük toplam olarak verilir.
+- Rapor plakaya göredir; her taksiyi tek şoförün kullandığı varsayılır.
+- Plakalar örnektir; `script.js` içindeki `PLAKALAR` listesinden değiştirilir.
 - Tarife, yolculuğun biniş saatine göre belirlenir.
