@@ -239,3 +239,27 @@ function basla(d) {
 }
 window.claude?.hot?.snapshot?.(() => Object.fromEntries(ALANLAR.map(id => [id, $(id).value])));
 window.claude?.hot?.ready ? window.claude.hot.ready(basla) : basla(window.claude?.hot?.data);
+
+/* ===== 5) SÜRPRİZ: ikona 3 kez tıklayınca 5 saniye martı ve yeşil başlık ===== */
+const MARTI = `<svg viewBox="0 0 70 50" role="img" aria-label="Martı">
+  <path d="M2 20Q20 2 35 24Q50 2 68 20Q51 14 41 32Q35 42 29 32Q19 14 2 20Z" fill="#fff" stroke="#181712" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="35" cy="25" r="6" fill="#fff" stroke="#181712" stroke-width="2.5"/>
+  <circle cx="37" cy="23.5" r="1.4" fill="#181712"/>
+  <path d="M40 25l9 3-9 2z" fill="#f28c00"/>
+</svg>`;
+let tiklama = 0, sifirla, martiAcik = false;
+
+$("ikon").addEventListener("click", () => {
+  if (martiAcik) return;
+  clearTimeout(sifirla);
+  sifirla = setTimeout(() => tiklama = 0, 1000);   // tıklamalar arası en çok 1 saniye
+  if (++tiklama < 3) return;
+  tiklama = 0; martiAcik = true;
+  $("ikon").innerHTML = MARTI;
+  document.querySelector("header").classList.add("yesil");
+  setTimeout(() => {
+    $("ikon").textContent = "🚕";
+    document.querySelector("header").classList.remove("yesil");
+    martiAcik = false;
+  }, 5000);
+});
