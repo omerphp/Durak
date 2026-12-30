@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Durak Defteri</title>
 <meta name="claude:search" content="Taksi durağı için ücret hesaplama ve yolculuk defteri. Km ve bekleme dakikası girilir, gece tarifesi uygulanır, günlük toplam kazanç görülür. Sarı-siyah taksi temalı.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header><div><h1>🚕 Durak Defteri</h1><p>Ücret hesabı ve günlük kazanç takibi</p></div></header>
@@ -15,9 +15,22 @@
   <form id="form" novalidate>
     <div class="alanlar">
       <div class="tam">
-        <span class="baslik">Taksi plakası</span>
-        <button type="button" class="alan" id="plakaDugme"></button>
-        <input id="plaka" type="hidden">
+        <label>Taksi plakası
+        <select id="plaka">
+          <option value="">Plaka seçin</option>
+          <option>34 TKS 01</option>
+          <option>34 TKS 02</option>
+          <option>34 TKS 03</option>
+          <option>34 TKS 04</option>
+          <option>34 TKS 05</option>
+          <option>34 TKS 06</option>
+          <option>34 TKS 07</option>
+          <option>34 TKS 08</option>
+          <option>34 TKS 09</option>
+          <option>34 TKS 10</option>
+          <option>34 TKS 11</option>
+          <option>34 TKS 12</option>
+        </select></label>
       </div>
       <div class="tam">
         <span class="baslik">Tarih</span>
@@ -44,8 +57,6 @@
   <button type="button" class="alan" id="raporDugme"></button>
   <input id="raporTarih" type="hidden">
   <div class="ozet" id="ozet"></div>
-  <h3 class="altbaslik">Plakaya göre kazanç</h3>
-  <ul id="plakalar"></ul>
 </section>
 
 <section>
@@ -58,6 +69,11 @@
   <div class="tarife"><div class="satir"><span>Açılış</span><b>45 TL</b></div><div class="satir"><span>Km başı</span><b>32 TL</b></div><div class="satir"><span>Bekleme (dakikası)</span><b>6 TL</b></div><div class="satir"><span>Kısa mesafe en az</span><b>120 TL</b></div><div class="satir"><span>Gece (00.00–06.00)</span><b>%50 fazla</b></div></div>
   <p class="not">Önce en az ücret uygulanır, sonra gece zammı eklenir. Tarife biniş saatine göre belirlenir. Kayıtlar yalnızca bu cihazdaki tarayıcıda saklanır.</p>
 </section>
+<section>
+  <h2>Şoför başına kazançlar</h2>
+  <p class="not" id="kazancTarihi"></p>
+  <div id="plakalar"></div>
+</section>
 </main>
 
 <dialog id="pencere" aria-labelledby="pBaslik">
@@ -65,6 +81,6 @@
   <div id="pIcerik"></div>
 </dialog>
 
-<script src="script.js"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>

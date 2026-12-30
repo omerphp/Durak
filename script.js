@@ -13,8 +13,8 @@ function ucretHesapla(km, bekleme, saat) {
   return { ham, taban, gece, toplam };
 }
 
-// 12 taksinin plakaları (örnek). Gerçek plakalarla değiştirin.
-const PLAKALAR = Array.from({ length: 12 }, (_, i) => `34 TKS ${String(i + 1).padStart(2, "0")}`);
+// Plakalar index.html içindeki listeden okunur.
+const PLAKALAR = [...document.querySelectorAll("#plaka option")].map(o => o.value).filter(Boolean);
 
 /* ===== 2) KAYIT EKLEME VE SAKLAMA ===== */
 const $ = id => document.getElementById(id);
@@ -57,22 +57,6 @@ function fisSatiri(ad, aciklama, tutar, sinif) {
   ogeEkle(satir, "b", tutar);
 }
 
-function plakaYaz(plaka) {
-  $("plaka").value = plaka;
-  $("plakaDugme").textContent = "";
-  ogeEkle($("plakaDugme"), "span", plaka || "Plaka seçin");
-  ogeEkle($("plakaDugme"), "span", "🚕");
-}
-
-function plakaAc() {
-  const kutu = $("pIcerik"); kutu.textContent = "";
-  const g = ogeEkle(kutu, "div", undefined, "izgara plakalar");
-  PLAKALAR.forEach(p => dugmeEkle(g, p, () => {
-    plakaYaz(p); $("mesaj").textContent = ""; $("pencere").close();
-  }, p === $("plaka").value));
-  pencereAc("Plaka seçin");
-}
-
 function onizle() {
   const k = formuOku();
   $("fis").textContent = "";
@@ -96,14 +80,16 @@ function raporuCiz() {
 
   // her plakanın o günkü kazancı
   $("plakalar").textContent = "";
+  $("kazancTarihi").textContent = gunMetni($("raporTarih").value);
   const gruplar = [...PLAKALAR];
   if (gunun.some(k => !k.plaka)) gruplar.push("");    // eski, plakasız kayıtlar
   gruplar.forEach(p => {
     const onun = gunun.filter(k => (k.plaka || "") === p);
     const tutar = onun.reduce((t, k) => t + ucretHesapla(k.km, k.bekleme, k.saat).toplam, 0);
-    const li = ogeEkle($("plakalar"), "li", undefined, onun.length ? "" : "bos");
-    ogeEkle(ogeEkle(li, "span", p || "Plakasız kayıt"), "small", `${onun.length} yolculuk`);
-    ogeEkle(li, "b", tl(tutar));
+    const kart = ogeEkle($("plakalar"), "div", undefined, onun.length ? "kart dolu" : "kart");
+    ogeEkle(kart, "span", p || "Plakasız kayıt");
+    ogeEkle(kart, "small", `${onun.length} yolculuk`);
+    ogeEkle(kart, "b", tl(tutar));
   });
 
   gunun.forEach(k => {
@@ -219,9 +205,8 @@ const raporTarihi = t => { tarihYaz("raporTarih", "raporDugme", t); raporuCiz();
 tarihYaz("tarih", "tarihDugme", gunYaz(0));
 tarihYaz("raporTarih", "raporDugme", gunYaz(0));
 saatYaz(simdiSaat());
-plakaYaz("");
 
-$("plakaDugme").onclick = plakaAc;
+$("plaka").onchange = () => { $("mesaj").textContent = ""; };
 $("tarihDugme").onclick = () => takvimAc($("tarih").value, formTarihi);
 $("raporDugme").onclick = () => takvimAc($("raporTarih").value, raporTarihi);
 $("saatDugme").onclick = saatAc;
@@ -250,7 +235,6 @@ function basla(d) {
   tarihYaz("tarih", "tarihDugme", $("tarih").value);
   tarihYaz("raporTarih", "raporDugme", $("raporTarih").value);
   saatYaz($("saat").value);
-  plakaYaz($("plaka").value);
   onizle(); raporuCiz();
 }
 window.claude?.hot?.snapshot?.(() => Object.fromEntries(ALANLAR.map(id => [id, $(id).value])));
